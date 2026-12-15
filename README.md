@@ -29,7 +29,7 @@
 
 ## Features
 
-| | |
+| Feature | What it does |
 |---|---|
 | ✨ **Auto subject** | EfficientDet-Lite2 finds the main subject(s). Magic Touch v2 segments each one, trying a few prompt points per box and keeping the mask that best fills it. |
 | 👆 **Tap to keep or erase** | Each tap runs Magic Touch v2 at that point and merges the result into the selection or cuts it out. The photo is encoded once; each tap only runs the small decoder. 12 steps of undo and redo. |
