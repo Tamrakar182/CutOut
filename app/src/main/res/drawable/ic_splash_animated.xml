@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Starts as the launcher icon, then the dashed cutout outline is laid down dash by dash, clockwise,
+     until it closes around the cat. Starts after the launcher's open animation so it can be seen.
+     Ends at 1230 ms. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="288dp" android:height="288dp" android:viewportWidth="108" android:viewportHeight="108">
+            <path android:fillColor="@color/icon_bg" android:pathData="M18,54 a36,36 0 1,0 72,0 a36,36 0 1,0 -72,0 Z" />
+            <group android:pivotX="54" android:pivotY="54" android:scaleX="0.6" android:scaleY="0.6">
+                <path android:fillColor="@color/icon_fg" android:fillType="evenOdd" android:pathData="M25 51L26 31Q26 26 30 28L45 37Q54 35 63 37L78 28Q82 26 82 31L83 51C91 74 73 83 54 83C35 83 17 74 25 51Z M40 55a3.5 3.5 0 0 1 7 0v7a3.5 3.5 0 0 1 -7 0Z M61 55a3.5 3.5 0 0 1 7 0v7a3.5 3.5 0 0 1 -7 0Z" />
+                <path android:strokeColor="@color/icon_fg" android:strokeWidth="6" android:strokeLineCap="round"
+                    android:strokeLineJoin="round" android:pathData="M14 47L14.5 35M16 23Q20 16 28 16M40 20L47 24M59 24L66 20M78 16Q87 15 91 23" />
+                <path android:name="d0" android:strokeColor="@color/icon_fg" android:strokeWidth="6"
+                    android:strokeLineCap="round" android:strokeAlpha="0" android:trimPathEnd="0"
+                    android:pathData="M93.5 35L94 47" />
+                <path android:name="d1" android:strokeColor="@color/icon_fg" android:strokeWidth="6"
+                    android:strokeLineCap="round" android:strokeAlpha="0" android:trimPathEnd="0"
+                    android:pathData="M94 59L94 71" />
+                <path android:name="d2" android:strokeColor="@color/icon_fg" android:strokeWidth="6"
+                    android:strokeLineCap="round" android:strokeAlpha="0" android:trimPathEnd="0"
+                    android:pathData="M92 83Q88 92 80 92" />
+                <path android:name="d3" android:strokeColor="@color/icon_fg" android:strokeWidth="6"
+                    android:strokeLineCap="round" android:strokeAlpha="0" android:trimPathEnd="0"
+                    android:pathData="M68 92L59 92" />
+                <path android:name="d4" android:strokeColor="@color/icon_fg" android:strokeWidth="6"
+                    android:strokeLineCap="round" android:strokeAlpha="0" android:trimPathEnd="0"
+                    android:pathData="M49 92L40 92" />
+                <path android:name="d5" android:strokeColor="@color/icon_fg" android:strokeWidth="6"
+                    android:strokeLineCap="round" android:strokeAlpha="0" android:trimPathEnd="0"
+                    android:pathData="M28 92Q20 92 16 83" />
+                <path android:name="d6" android:strokeColor="@color/icon_fg" android:strokeWidth="6"
+                    android:strokeLineCap="round" android:strokeAlpha="0" android:trimPathEnd="0"
+                    android:pathData="M14 71L14 59" />
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="d0">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:propertyName="strokeAlpha" android:valueFrom="0" android:valueTo="1"
+                    android:startOffset="420" android:duration="1" />
+                <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                    android:startOffset="420" android:duration="150"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="d1">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:propertyName="strokeAlpha" android:valueFrom="0" android:valueTo="1"
+                    android:startOffset="530" android:duration="1" />
+                <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                    android:startOffset="530" android:duration="150"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="d2">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:propertyName="strokeAlpha" android:valueFrom="0" android:valueTo="1"
+                    android:startOffset="640" android:duration="1" />
+                <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                    android:startOffset="640" android:duration="150"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="d3">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:propertyName="strokeAlpha" android:valueFrom="0" android:valueTo="1"
+                    android:startOffset="750" android:duration="1" />
+                <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                    android:startOffset="750" android:duration="150"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="d4">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:propertyName="strokeAlpha" android:valueFrom="0" android:valueTo="1"
+                    android:startOffset="860" android:duration="1" />
+                <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                    android:startOffset="860" android:duration="150"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="d5">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:propertyName="strokeAlpha" android:valueFrom="0" android:valueTo="1"
+                    android:startOffset="970" android:duration="1" />
+                <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                    android:startOffset="970" android:duration="150"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="d6">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator android:propertyName="strokeAlpha" android:valueFrom="0" android:valueTo="1"
+                    android:startOffset="1080" android:duration="1" />
+                <objectAnimator android:propertyName="trimPathEnd" android:valueFrom="0" android:valueTo="1"
+                    android:startOffset="1080" android:duration="150"
+                    android:interpolator="@android:interpolator/decelerate_quad" />
+            </set>
+        </aapt:attr>
+    </target>
+</animated-vector>

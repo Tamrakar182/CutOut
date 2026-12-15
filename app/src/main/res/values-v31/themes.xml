@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+: the animated cat, in wallpaper colours. -->
+    <style name="Theme.Cutout.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/window</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_animated</item>
+        <item name="windowSplashScreenAnimationDuration">1300</item>
+        <item name="postSplashScreenTheme">@style/Theme.Cutout</item>
+    </style>
+</resources>

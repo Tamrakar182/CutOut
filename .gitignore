@@ -1,0 +1,19 @@
+# Build output
+build/
+.gradle/
+.kotlin/
+*.apk
+*.aab
+
+# Machine-specific
+local.properties
+.idea/
+*.iml
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Models are downloaded by the fetchModels Gradle task on first build.
+app/src/main/assets/*.tflite
+app/src/main/assets/*.task

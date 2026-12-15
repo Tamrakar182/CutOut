@@ -1,0 +1,7 @@
+Intro screen photo
+"A focused kitten" by Ty Swartz (via Pixabay), Wikimedia Commons
+https://commons.wikimedia.org/wiki/File:A_focused_kitten_(Pixabay).jpg
+Licence: CC0 1.0 Universal (public domain dedication)
+
+intro_photo.webp is a resized copy. intro_cutout.webp is the same photo with its
+background removed by Cutout's own Magic Touch pipeline.
