@@ -38,7 +38,8 @@ jobs:
           packages: ''
 
       - name: Install Android SDK 37
-        run: yes | sdkmanager --install "platforms;android-37" "build-tools;36.0.0" > /dev/null
+        # Since API 36.1 platforms carry a minor version: SDK 37 is "android-37.0".
+        run: yes 2>/dev/null | sdkmanager --install "platforms;android-37.0" "build-tools;37.0.0" > /dev/null
 
       - uses: gradle/actions/setup-gradle@v4
 
@@ -86,7 +87,7 @@ jobs:
         run: |
           apk="Cutout-${{ steps.version.outputs.name }}.apk"
           cp app/build/outputs/apk/release/app-release.apk "$apk"
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$apk"
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify "$apk"
           echo "file=$apk" >> "$GITHUB_OUTPUT"
           echo "size=$(du -m "$apk" | cut -f1)" >> "$GITHUB_OUTPUT"
           echo "sha=$(sha256sum "$apk" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
