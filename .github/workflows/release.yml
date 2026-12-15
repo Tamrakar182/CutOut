@@ -1,0 +1,145 @@
+name: Build & Release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  VERSION_BASE: '2.0'
+
+jobs:
+  build:
+    name: Test, build and release
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # tags and history for the release notes
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 37
+        run: sdkmanager "platforms;android-37" "build-tools;36.0.0"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Cache models
+        uses: actions/cache@v4
+        with:
+          path: |
+            app/src/main/assets/*.tflite
+            app/src/main/assets/*.task
+          key: models-${{ hashFiles('app/build.gradle.kts') }}
+
+      - name: Version
+        id: version
+        run: |
+          name="${VERSION_BASE}.${GITHUB_RUN_NUMBER}"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "code=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
+          echo "tag=v$name" >> "$GITHUB_OUTPUT"
+
+      - name: Signing key
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.CUTOUT_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "CUTOUT_KEYSTORE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "kind=release" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::No CUTOUT_KEYSTORE_BASE64 secret: signing with a throwaway debug key."
+            echo "kind=debug" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Unit tests and release APK
+        env:
+          CUTOUT_VERSION_NAME: ${{ steps.version.outputs.name }}
+          CUTOUT_VERSION_CODE: ${{ steps.version.outputs.code }}
+          CUTOUT_KEYSTORE_PASSWORD: ${{ secrets.CUTOUT_KEYSTORE_PASSWORD }}
+          CUTOUT_KEY_ALIAS: ${{ secrets.CUTOUT_KEY_ALIAS }}
+          CUTOUT_KEY_PASSWORD: ${{ secrets.CUTOUT_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon testDebugUnitTest assembleRelease
+
+      - name: Verify and rename
+        id: apk
+        run: |
+          apk="Cutout-${{ steps.version.outputs.name }}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$apk"
+          echo "file=$apk" >> "$GITHUB_OUTPUT"
+          echo "size=$(du -m "$apk" | cut -f1)" >> "$GITHUB_OUTPUT"
+          echo "sha=$(sha256sum "$apk" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          rm -f "$RUNNER_TEMP/release.jks"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Cutout-${{ steps.version.outputs.name }}
+          path: ${{ steps.apk.outputs.file }}
+          if-no-files-found: error
+
+      - name: Release notes
+        if: github.event_name != 'pull_request'
+        env:
+          REPO: ${{ github.repository }}
+          TAG: ${{ steps.version.outputs.tag }}
+          NAME: ${{ steps.version.outputs.name }}
+          APK: ${{ steps.apk.outputs.file }}
+          SIZE: ${{ steps.apk.outputs.size }}
+          SHA: ${{ steps.apk.outputs.sha }}
+          KEY: ${{ steps.signing.outputs.kind }}
+        run: |
+          prev=$(git describe --tags --abbrev=0 --match 'v*' HEAD 2>/dev/null || true)
+          range=${prev:+$prev..}HEAD
+          {
+            echo "## What's new"
+            echo
+            git log --no-merges --pretty='- %s ([`%h`](https://github.com/'"$REPO"'/commit/%H))' $range
+            echo
+            echo "## Download"
+            echo
+            echo "| File | Size | Android | SHA-256 |"
+            echo "|---|---|---|---|"
+            echo "| [\`$APK\`](https://github.com/$REPO/releases/download/$TAG/$APK) | $SIZE MB | 10+ · arm64 | \`$SHA\` |"
+            echo
+            echo "Open the APK on your phone and allow installs from your browser or file manager when asked."
+            echo "Everything runs on the phone: Magic Touch v2 and EfficientDet-Lite2 via MediaPipe, no network needed."
+            if [ "$KEY" = debug ]; then
+              echo
+              echo "> [!WARNING]"
+              echo "> This build is signed with a temporary debug key, so it cannot update an earlier install. Uninstall the old version first."
+            fi
+            if [ -n "$prev" ]; then
+              echo
+              echo "**Full changelog:** https://github.com/$REPO/compare/$prev...$TAG"
+            fi
+          } > notes.md
+          cat notes.md
+
+      - name: Publish release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          gh release create "$TAG" "${{ steps.apk.outputs.file }}" \
+            --target "$GITHUB_SHA" \
+            --title "Cutout ${{ steps.version.outputs.name }}" \
+            --notes-file notes.md \
+            --latest

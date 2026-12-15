@@ -3,8 +3,8 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
 plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.plugin.compose")
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
 }
 
 android {
@@ -15,14 +15,30 @@ android {
         applicationId = "app.cutout"
         minSdk = 29
         targetSdk = 36
-        versionCode = 2
-        versionName = "2.0"
+        // CI passes the run number in, so every build on main gets a newer version.
+        versionCode = providers.environmentVariable("CUTOUT_VERSION_CODE").orNull?.toInt() ?: 2
+        versionName = providers.environmentVariable("CUTOUT_VERSION_NAME").orNull ?: "2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += "arm64-v8a" }
     }
 
+    // Release signing comes from the environment (CI secrets, or a local keystore). Without it,
+    // release builds fall back to the debug key so they still install.
+    val keystore = providers.environmentVariable("CUTOUT_KEYSTORE").orNull?.let(::file)?.takeIf { it.exists() }
+    signingConfigs {
+        if (keystore != null) {
+            create("release") {
+                storeFile = keystore
+                storePassword = providers.environmentVariable("CUTOUT_KEYSTORE_PASSWORD").get()
+                keyAlias = providers.environmentVariable("CUTOUT_KEY_ALIAS").get()
+                keyPassword = providers.environmentVariable("CUTOUT_KEY_PASSWORD").get()
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -40,25 +56,15 @@ android {
 }
 
 dependencies {
-    val composeBom = platform("androidx.compose:compose-bom:2026.08.00")
-    implementation(composeBom)
-    implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.foundation:foundation")
-    // Material 3 Expressive (floating toolbars, shape morphing, loading indicator, motion scheme).
-    implementation("androidx.compose.material3:material3:1.5.0-alpha27")
-    implementation("androidx.graphics:graphics-shapes:1.1.0")
-    implementation("androidx.compose.material:material-icons-extended:1.7.8")
-    implementation("androidx.activity:activity-compose:1.13.0")
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0")
-    implementation("androidx.core:core-splashscreen:1.2.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    implementation(platform(libs.compose.bom))
+    implementation(libs.bundles.compose)
+    implementation(libs.androidx.core.splashscreen)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.mediapipe.tasks.vision)
 
-    // MediaPipe Tasks: Magic Touch v2 (InteractiveSegmenter) and EfficientDet-Lite2 (ObjectDetector).
-    implementation("com.google.mediapipe:tasks-vision:1.4.0")
-
-    testImplementation("junit:junit:4.13.2")
-    androidTestImplementation("androidx.test:runner:1.6.2")
-    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    testImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.ext.junit)
 }
 
 // Model weights are not checked in; fetch any that are missing before building.
@@ -69,7 +75,9 @@ val models = mapOf(
     // Magic Touch v2: INT8 encoder + decoder at 768 px (MediaPipe InteractiveSegmenter bundle).
     "segment.task" to "https://huggingface.co/litert-community/MediaPipe-InteractiveSegmenter-MagicTouch/resolve/main/interactive_segmentation.task",
 )
+
 val fetchModels = tasks.register("fetchModels") {
+    description = "Fetch Models during Build phase"
     outputs.files(models.keys.map { File(modelDir, it) })
     doLast {
         modelDir.mkdirs()
