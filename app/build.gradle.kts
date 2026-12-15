@@ -14,7 +14,7 @@ android {
     defaultConfig {
         applicationId = "app.cutout"
         minSdk = 29
-        targetSdk = 36
+        targetSdk = 37
         // CI passes the run number in, so every build on main gets a newer version.
         versionCode = providers.environmentVariable("CUTOUT_VERSION_CODE").orNull?.toInt() ?: 2
         versionName = providers.environmentVariable("CUTOUT_VERSION_NAME").orNull ?: "2.0"
