@@ -9,15 +9,15 @@ plugins {
 
 android {
     namespace = "np.com.manjultamrakar.cutout"
-    compileSdk { version = release(37) { minorApiLevel = 1 } }
+    compileSdk { version = release(libs.versions.compileSdk.get().toInt()) { minorApiLevel = libs.versions.compileSdkMinor.get().toInt() } }
 
     defaultConfig {
         applicationId = "np.com.manjultamrakar.cutout"
-        minSdk = 29
-        targetSdk = 37
+        minSdk = libs.versions.minSdk.get().toInt()
+        targetSdk = libs.versions.targetSdk.get().toInt()
         // CI passes the run number in, so every build on main gets a newer version.
-        versionCode = providers.environmentVariable("CUTOUT_VERSION_CODE").orNull?.toInt() ?: 2
-        versionName = providers.environmentVariable("CUTOUT_VERSION_NAME").orNull ?: "2.0"
+        versionCode = providers.environmentVariable("CUTOUT_VERSION_CODE").orNull?.toInt() ?: providers.gradleProperty("versionCode").get().toInt()
+        versionName = providers.environmentVariable("CUTOUT_VERSION_NAME").orNull ?: providers.gradleProperty("versionName").get()
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk { abiFilters += "arm64-v8a" }
     }
@@ -46,8 +46,8 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.toVersion(libs.versions.java.get())
+        targetCompatibility = JavaVersion.toVersion(libs.versions.java.get())
     }
 
     buildFeatures { compose = true }

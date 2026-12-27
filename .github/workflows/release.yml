@@ -13,9 +13,6 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-env:
-  VERSION_BASE: '2.0'
-
 jobs:
   build:
     name: Test, build and release
@@ -54,7 +51,9 @@ jobs:
       - name: Version
         id: version
         run: |
-          name="${VERSION_BASE}.${GITHUB_RUN_NUMBER}"
+          base=$(sed -nE 's/^versionName=(.*)/\1/p' gradle.properties)
+          [ -n "$base" ] || { echo "::error::gradle.properties has no versionName."; exit 1; }
+          name="$base.${GITHUB_RUN_NUMBER}"
           echo "name=$name" >> "$GITHUB_OUTPUT"
           echo "code=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
           echo "tag=v$name" >> "$GITHUB_OUTPUT"
