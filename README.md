@@ -78,7 +78,7 @@ Release builds read their signing key from `CUTOUT_KEYSTORE`, `CUTOUT_KEYSTORE_P
 <summary>Project layout</summary>
 
 ```
-app/src/main/java/app/cutout/
+app/src/main/java/np/com/manjultamrakar/cutout/
   MainActivity.kt        splash, edge-to-edge, incoming share/edit intents
   core/MaskOps.kt        pure mask maths (JVM-testable)
   ml/MagicTouch.kt       Magic Touch v2 via MediaPipe InteractiveSegmenter

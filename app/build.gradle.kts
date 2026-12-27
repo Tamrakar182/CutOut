@@ -8,11 +8,11 @@ plugins {
 }
 
 android {
-    namespace = "app.cutout"
-    compileSdk = 37
+    namespace = "np.com.manjultamrakar.cutout"
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
 
     defaultConfig {
-        applicationId = "app.cutout"
+        applicationId = "np.com.manjultamrakar.cutout"
         minSdk = 29
         targetSdk = 37
         // CI passes the run number in, so every build on main gets a newer version.
